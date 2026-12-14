@@ -72,6 +72,14 @@ html.locked,html.locked body{overflow:hidden}
 .hero .date{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.84rem}
 .count{display:flex;gap:.6rem;margin-top:.5rem}
 .until{font-family:var(--head);font-style:italic;font-size:1.2rem;color:var(--muted);margin-top:.15rem}
+.count div{perspective:240px}
+.count b{display:block;transform-origin:50% 50%}
+.count b.flip{animation:flipn .44s ease-in-out}
+@keyframes flipn{0%{transform:rotateX(0)}49%{transform:rotateX(-90deg);opacity:.25}51%{transform:rotateX(90deg);opacity:.25}100%{transform:rotateX(0);opacity:1}}
+.petals{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:55}
+.petal{position:absolute;top:-30px;left:var(--x);width:var(--s);height:calc(var(--s)*1.25);border-radius:0 100% 0 100%;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 2px 3px rgba(74,52,54,.18);opacity:0;animation:pfall var(--d) linear var(--dl) forwards,psway var(--sw) ease-in-out var(--dl) infinite alternate}
+@keyframes pfall{0%{top:-30px;opacity:0}8%{opacity:.95}85%{opacity:.95}100%{top:108vh;opacity:0}}
+@keyframes psway{0%{translate:calc(var(--a)*-1) 0;rotate:calc(var(--r)*-1)}100%{translate:var(--a) 0;rotate:var(--r)}}
 .count div{background:var(--ivory);border-radius:14px;padding:.35rem .7rem;min-width:62px;box-shadow:var(--lift);text-align:center}
 .count b{display:block;font-family:var(--head);font-weight:500;font-size:1.5rem;line-height:1.1;color:var(--sage-d);font-variant-numeric:tabular-nums}
 .count span{font-size:.6rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
@@ -384,9 +392,24 @@ function setDoors(p){
   stage.style.setProperty('--co', Math.max(0, 1 - p * 6).toFixed(2));
 }
 function finishOpen(){ stage.classList.remove('closed'); stage.classList.add('opened'); document.documentElement.classList.remove('locked'); nav.classList.add('show'); }
+function petalShower(){
+  if (reduced) return;
+  const box = document.createElement('div'); box.className = 'petals'; box.setAttribute('aria-hidden', 'true');
+  const pal = [['#d98d93','#eab5b6'], ['#eab5b6','#f7dcd8'], ['#c9a15f','#e8cf9a'], ['#f3dcd9','#fbf4ee'], ['#b5646b','#d98d93']];
+  const n = innerWidth < 640 ? 22 : 38, R = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < n; i++){
+    const p = document.createElement('i'), c = pal[Math.floor(Math.random() * pal.length)];
+    p.className = 'petal';
+    p.style.cssText = `--x:${R(0,100).toFixed(1)}%;--s:${R(11,21).toFixed(0)}px;--c1:${c[0]};--c2:${c[1]};--d:${R(6,10).toFixed(1)}s;--dl:${R(0,2.8).toFixed(2)}s;--sw:${R(1.6,3).toFixed(1)}s;--a:${R(14,46).toFixed(0)}px;--r:${R(25,70).toFixed(0)}deg`;
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 14000);
+}
 function openDoors(){
   if (isOpen) return; isOpen = true;
   if (reduced){ setDoors(1); finishOpen(); return; }
+  petalShower();
   const t0 = performance.now(), D = 1700;
   (function step(now){ const p = Math.min(1, (now - t0) / D); setDoors(p); if (p < 1) requestAnimationFrame(step); else finishOpen(); })(t0);
 }
@@ -410,8 +433,15 @@ addEventListener('resize', frame); frame();
 function tick(){
   const s = Math.floor((WEDDING - new Date()) / 1000);
   if (s <= 0){ $('count').innerHTML = '<p style="font-family:var(--head);font-style:italic;font-size:1.6rem">Today is the day</p>'; return; }
-  $('cd-d').textContent = Math.floor(s/86400); $('cd-h').textContent = pad(Math.floor(s%86400/3600));
-  $('cd-m').textContent = pad(Math.floor(s%3600/60)); $('cd-s').textContent = pad(s%60);
+  $('cd-d').textContent = Math.floor(s/86400); setNum('cd-h', pad(Math.floor(s%86400/3600)));
+  setNum('cd-m', pad(Math.floor(s%3600/60))); setNum('cd-s', pad(s%60));
+}
+function setNum(id, v){
+  const el = $(id); v = String(v);
+  if (el.textContent === v) return;
+  if (reduced || el.textContent === '--'){ el.textContent = v; return; }
+  el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');
+  setTimeout(() => { el.textContent = v; }, 210);
 }
 tick(); setInterval(tick, 1000);
 
