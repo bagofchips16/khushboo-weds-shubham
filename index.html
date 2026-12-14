@@ -45,7 +45,7 @@ h2.title{font-family:var(--head);font-style:italic;font-weight:400;font-size:cla
 @media (max-width:620px){.nav a.l:not(.keep){display:none}}
 
 /* hero with doors */
-.hero{position:relative;height:100svh}
+.hero{position:relative;height:calc(100svh + 96px)}
 html.locked,html.locked body{overflow:hidden}
 .stage.closed{cursor:pointer}
 .stage.opened .door,.stage.opened .crest,.stage.opened .seal,.stage.opened .cue{display:none}
@@ -86,7 +86,7 @@ html.locked,html.locked body{overflow:hidden}
 .door .spr{position:absolute;width:clamp(44px,7vw,92px);bottom:-6px}.door.l .spr{left:-6px}.door.r .spr{right:-6px;transform:scaleX(-1)}
 .door .knob{position:absolute;top:52%;width:clamp(14px,2.2vw,24px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0dcb0,#c9a463);box-shadow:0 3px 5px rgba(80,50,30,.4)}
 .door.l .knob{right:clamp(6px,1.6vw,18px)}.door.r .knob{left:clamp(6px,1.6vw,18px)}
-.cue{position:absolute;bottom:1.6rem;left:50%;translate:-50% 0;z-index:6;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-d);background:var(--ivory);padding:.7rem 1.5rem;border-radius:30px;box-shadow:var(--lift);opacity:var(--co,1);animation:bob 2.4s ease-in-out infinite}
+.cue{position:absolute;bottom:1.6rem;left:50%;translate:-50% 0;z-index:6;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:#fff;background:var(--sage-d);padding:.8rem 1.8rem;border-radius:30px;box-shadow:var(--lift);opacity:var(--co,1);animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{translate:-50% 6px}}
 
 /* waves */
@@ -453,23 +453,26 @@ $('shareBtn').addEventListener('click', async () => {
 
 /* ---------- Song (official YouTube player, hidden, autoplay) ---------- */
 let yt, ytReady = false, playing = false;
-const gestures = ['pointerdown', 'touchend', 'click', 'keydown', 'wheel'];
-function tryPlay(){ if (ytReady && !playing) yt.playVideo(); }
+const gestures = ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown', 'wheel'];
+function tryPlay(){ if (ytReady && !playing){ yt.unMute(); yt.setVolume(70); yt.playVideo(); } }
 if (location.protocol.startsWith('http')){
   const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
   window.onYouTubeIframeAPIReady = () => {
     yt = new YT.Player('ytp', { width:'1', height:'1', videoId:SONG_ID,
       playerVars:{ autoplay:1, playsinline:1, controls:0, disablekb:1, fs:0, rel:0, modestbranding:1, loop:1, playlist:SONG_ID, origin:location.origin },
       events:{
-        onReady: () => { ytReady = true; yt.setVolume(70); yt.playVideo(); },
+        onReady: () => { ytReady = true; yt.setVolume(70); yt.playVideo(); if (isOpen) tryPlay(); },
         onStateChange: e => {
-          if (e.data === YT.PlayerState.PLAYING){ playing = true; gestures.forEach(g => removeEventListener(g, tryPlay)); }
+          if (e.data === YT.PlayerState.PLAYING){
+            if (yt.isMuted()) yt.unMute();
+            playing = true; gestures.forEach(g => removeEventListener(g, tryPlay, true));
+          }
           if (e.data === YT.PlayerState.ENDED){ yt.seekTo(0); yt.playVideo(); }
         }
       } });
   };
-  // if the browser blocks sound-on autoplay, the visitor's first interaction starts the song
-  gestures.forEach(g => addEventListener(g, tryPlay, {passive:true}));
+  // if the browser blocks autoplay, every interaction (including the opening click) retries until the song plays
+  gestures.forEach(g => addEventListener(g, tryPlay, {passive:true, capture:true}));
 }
 
 /* ---------- Reveal ---------- */
