@@ -173,16 +173,20 @@ footer small{display:block;margin-top:1.2rem;font-weight:800;font-size:.7rem;let
 }
 @media (max-width:640px){body{font-size:19px}.hero-arch{--aw:calc(min(37svh,380px)*.75);margin:.9rem 0 .5rem}.hero-copy .blessing .ganesh{height:clamp(36px,6svh,52px)}.count div{min-width:54px}}
 @media (min-width:900px) and (min-aspect-ratio:5/4){
-  .hero-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(3rem,7vw,6rem);align-content:center;justify-items:start;text-align:left;width:min(1120px,92vw)}
+  .hero-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(3rem,6vw,7rem);align-content:center;justify-items:start;text-align:left;width:min(1320px,92vw)}
   .hero-copy>*{grid-column:1}
-  .hero-copy .hero-arch{grid-column:2;grid-row:1/span 6;align-self:center;margin:0;--aw:calc(min(72svh,680px)*.75);width:var(--aw)}
-  .hero-copy .blessing{justify-content:flex-start;margin-bottom:.6rem}
-  .hero .hero-copy h1.names{font-size:clamp(3rem,5.4vw,5rem);line-height:1.02}
-  .hero .hero-copy h1.names span{display:block;font-size:.5em;margin:.1em 0 .05em}
-  .hero-copy .count{margin-top:.8rem}
-  .back .cloud.c1{top:5%;left:47%;width:clamp(100px,11vw,160px)}
-  .back .cloud.c2{top:auto;bottom:9%;left:34%;right:auto;width:clamp(90px,9vw,140px)}
-  .back .sun{display:none}
+  .hero-copy .hero-arch{grid-column:2;grid-row:1/span 6;align-self:center;margin:0;--aw:calc(min(78svh,820px)*.75);width:var(--aw)}
+  .hero-copy .blessing{justify-content:flex-start;margin-bottom:clamp(.8rem,3svh,2rem);gap:1rem}
+  .hero-copy .blessing .ganesh{height:clamp(56px,10svh,96px)}.hero-copy .blessing .mantra{font-size:clamp(1.3rem,2.2vw,1.9rem)}
+  .hero .hero-copy h1.names{font-size:min(8vw,16svh);line-height:1}
+  .hero .hero-copy h1.names span{display:block;font-size:.42em;margin:.12em 0 .08em .1em}
+  .hero .hero-copy .lead{font-size:clamp(1.4rem,2.2vw,2rem);margin-top:clamp(.8rem,3svh,2rem)}
+  .hero .hero-copy .date{font-size:clamp(1.05rem,1.5vw,1.4rem);margin-top:.4rem}
+  .hero-copy .count{margin-top:clamp(1rem,3.5svh,2.2rem);gap:clamp(.7rem,1.2vw,1.2rem)}
+  .hero-copy .count div{min-width:clamp(78px,7vw,110px);padding:.6rem .8rem}
+  .hero-copy .count b{font-size:clamp(2.2rem,3.4vw,3.2rem)}
+  .hero-copy .until{font-size:clamp(1.3rem,1.8vw,1.7rem);margin-top:.6rem}
+  .back .cloud,.back .sun{display:none}
 }
 
 /* Eternal Bloom typography */
