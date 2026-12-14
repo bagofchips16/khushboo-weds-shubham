@@ -45,8 +45,11 @@ h2.title{font-family:var(--head);font-style:italic;font-weight:400;font-size:cla
 @media (max-width:620px){.nav a.l:not(.keep){display:none}}
 
 /* hero with doors */
-.hero{position:relative;height:240vh}
-.stage{--a:0deg;--o:1;--s:1.07;position:sticky;top:0;height:100svh;overflow:hidden;perspective:1600px;background:linear-gradient(#f3dcd9,#fbf4ee 70%)}
+.hero{position:relative;height:100svh}
+html.locked,html.locked body{overflow:hidden}
+.stage.closed{cursor:pointer}
+.stage.opened .door,.stage.opened .crest,.stage.opened .seal,.stage.opened .cue{display:none}
+.stage{--a:0deg;--o:1;--s:1.07;position:relative;top:0;height:100svh;overflow:hidden;perspective:1600px;background:linear-gradient(#f3dcd9,#fbf4ee 70%)}
 .back{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;padding:1rem;transform:scale(var(--s));transform-origin:50% 60%}
 .back .hills{position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none}
 .back .hills svg{position:absolute;inset:0;width:100%;height:100%}
@@ -83,7 +86,7 @@ h2.title{font-family:var(--head);font-style:italic;font-weight:400;font-size:cla
 .door .spr{position:absolute;width:clamp(44px,7vw,92px);bottom:-6px}.door.l .spr{left:-6px}.door.r .spr{right:-6px;transform:scaleX(-1)}
 .door .knob{position:absolute;top:52%;width:clamp(14px,2.2vw,24px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0dcb0,#c9a463);box-shadow:0 3px 5px rgba(80,50,30,.4)}
 .door.l .knob{right:clamp(6px,1.6vw,18px)}.door.r .knob{left:clamp(6px,1.6vw,18px)}
-.cue{position:absolute;bottom:1.6rem;left:50%;translate:-50% 0;z-index:6;font-weight:800;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-d);background:var(--ivory);padding:.5rem 1.1rem;border-radius:30px;box-shadow:var(--lift);opacity:var(--co,1);animation:bob 2.4s ease-in-out infinite;pointer-events:none}
+.cue{position:absolute;bottom:1.6rem;left:50%;translate:-50% 0;z-index:6;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-d);background:var(--ivory);padding:.7rem 1.5rem;border-radius:30px;box-shadow:var(--lift);opacity:var(--co,1);animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{translate:-50% 6px}}
 
 /* waves */
@@ -169,7 +172,7 @@ footer small{display:block;margin-top:1.2rem;font-weight:800;font-size:.7rem;let
 .rv.in{opacity:1;translate:0 0}
 @media (prefers-reduced-motion:reduce){
   [data-speed]{transform:none!important}.cue{animation:none}.rv{opacity:1;translate:none;transition:none}html{scroll-behavior:auto}
-  .hero{height:auto}.stage{height:auto;min-height:100svh;position:relative}.door,.cue{display:none}.back{transform:none}.sh{transition:none}
+  .hero{height:auto}.stage{height:auto;min-height:100svh}.door,.cue{display:none}.back{transform:none}.sh{transition:none}
 }
 @media (max-width:640px){body{font-size:19px}.hero-arch{--aw:calc(min(37svh,380px)*.75);margin:.9rem 0 .5rem}.hero-copy .blessing .ganesh{height:clamp(36px,6svh,52px)}.count div{min-width:54px}}
 @media (min-width:900px) and (min-aspect-ratio:5/4){
@@ -268,7 +271,7 @@ h2.title{font-size:clamp(2.7rem,6.5vw,4.2rem);font-weight:300}
     <div class="door r" aria-hidden="true"><div class="panel"><span class="nm">Shubham</span><svg class="spr" viewBox="0 0 200 300"><use href="#sprig"/></svg></div><i class="knob"></i></div>
     <div class="crest" aria-hidden="true"><div class="medal"><img class="ganesh" src="photos/ganesh.png" alt="" width="345" height="674"></div><div class="rib mantra">॥ श्री गणेशाय नमः ॥</div></div>
     <div class="seal" aria-hidden="true">weds</div>
-    <div class="cue" id="cue">Scroll to open</div>
+    <button class="cue" id="cue" type="button">Click to open</button>
   </div>
 </section>
 
@@ -368,23 +371,32 @@ document.querySelectorAll('[data-wave]').forEach(s => {
   $('heroHills').innerHTML = c.map((l, i) => `<svg viewBox="0 0 1440 100" preserveAspectRatio="none" class="lift"><path d="${wavePath(100, l[1], l[2], l[3], l[4])}" fill="${l[0]}"/></svg>`).join('');
 })();
 
-/* ---------- Scroll: doors + parallax ---------- */
-const stage = $('stage'), hero = $('top'), nav = $('nav');
+/* ---------- Click to open doors + parallax ---------- */
+const stage = $('stage'), nav = $('nav');
 const ease = t => 1 - Math.pow(1 - t, 3);
 const px = [...document.querySelectorAll('[data-speed]')];
-let ticking = false;
-function frame(){
-  ticking = false;
-  const vh = innerHeight;
-  const r = hero.getBoundingClientRect(), total = Math.max(1, r.height - vh);
-  const p = reduced ? 1 : Math.min(1, Math.max(0, -r.top / (total * .7)));
+let ticking = false, isOpen = false;
+function setDoors(p){
   const e = ease(p);
   stage.style.setProperty('--a', (e * 108).toFixed(1) + 'deg');
   stage.style.setProperty('--o', Math.max(0, 1 - p * 2.2).toFixed(2));
   stage.style.setProperty('--s', (1.07 - .07 * e).toFixed(3));
   stage.style.setProperty('--co', Math.max(0, 1 - p * 6).toFixed(2));
-  nav.classList.toggle('show', p >= .98);
+}
+function finishOpen(){ stage.classList.remove('closed'); stage.classList.add('opened'); document.documentElement.classList.remove('locked'); nav.classList.add('show'); }
+function openDoors(){
+  if (isOpen) return; isOpen = true;
+  if (reduced){ setDoors(1); finishOpen(); return; }
+  const t0 = performance.now(), D = 1700;
+  (function step(now){ const p = Math.min(1, (now - t0) / D); setDoors(p); if (p < 1) requestAnimationFrame(step); else finishOpen(); })(t0);
+}
+setDoors(0);
+if (reduced || scrollY > 40){ isOpen = true; setDoors(1); finishOpen(); }
+else { stage.classList.add('closed'); document.documentElement.classList.add('locked'); stage.addEventListener('click', openDoors); }
+function frame(){
+  ticking = false;
   if (reduced) return;
+  const vh = innerHeight;
   px.forEach(el => {
     const host = el.parentElement.getBoundingClientRect();
     if (host.bottom < -vh || host.top > vh * 2) return;
