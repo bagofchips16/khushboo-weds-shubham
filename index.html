@@ -8,10 +8,9 @@
 <meta name="description" content="You are invited to the wedding of Khushboo &amp; Shubham — 9 to 10 March 2027, Patna.">
 <meta name="theme-color" content="#fbf4ee">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Khushboo weds Shubham · Wedding Invitation">
-<meta property="og:url" content="https://bagofchips16.github.io/khushboo-weds-shubham/">
+<meta property="og:title" content="Khushboo &amp; Shubham · Wedding Invitation">
 <meta property="og:description" content="Khushboo &amp; Shubham invite you to celebrate their wedding · 9–10 March 2027 · Patna">
-<meta property="og:image" content="https://bagofchips16.github.io/khushboo-weds-shubham/photos/opt/garden.jpg">
+<meta property="og:image" content="photos/opt/garden.jpg"><!-- on your host, change to the full address, e.g. https://yoursite.com/photos/opt/garden.jpg -->
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -391,7 +390,26 @@ function setDoors(p){
   stage.style.setProperty('--s', (1.07 - .07 * e).toFixed(3));
   stage.style.setProperty('--co', Math.max(0, 1 - p * 6).toFixed(2));
 }
-function finishOpen(){ stage.classList.remove('closed'); stage.classList.add('opened'); document.documentElement.classList.remove('locked'); nav.classList.add('show'); }
+function finishOpen(){ stage.classList.remove('closed'); stage.classList.add('opened'); document.documentElement.classList.remove('locked'); nav.classList.add('show'); autoScroll(); }
+/* Slow drift down to the story so guests see the page scrolls; any touch/wheel/key stops it */
+function autoScroll(){
+  if (reduced) return;
+  const evs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  let stopped = false, raf = 0, timer = 0;
+  const stop = () => { stopped = true; clearTimeout(timer); cancelAnimationFrame(raf); evs.forEach(e => removeEventListener(e, stop)); };
+  evs.forEach(e => addEventListener(e, stop, { passive: true }));
+  timer = setTimeout(() => {
+    if (stopped || scrollY > 40) return stop();
+    const from = scrollY, to = Math.max(0, $('story').getBoundingClientRect().top + scrollY - 70), D = 6500, t0 = performance.now();
+    const step = now => {
+      if (stopped) return;
+      const p = Math.min(1, (now - t0) / D), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      scrollTo({ top: from + (to - from) * e, behavior: 'instant' });
+      if (p < 1) raf = requestAnimationFrame(step); else stop();
+    };
+    raf = requestAnimationFrame(step);
+  }, 2500);
+}
 function petalShower(){
   if (reduced) return;
   const box = document.createElement('div'); box.className = 'petals'; box.setAttribute('aria-hidden', 'true');
